@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/common.proto";
+
+// -------------------------
+// Merkle Service (Data Plane — Anti-Entropy Repair)
+// Provides Merkle tree comparison for efficient data reconciliation.
+// -------------------------
+
+message MerkleRootRequest {
+  string bucket = 1;
+  string range_id = 2;
+  uint32 depth = 3;
+  uint64 start_token_exclusive = 4;
+}
+
+message MerkleRootResponse {
+  bytes root_hash = 1;
+  ReplicaError error = 2;
+}
+
+message MerkleSubtreeRequest {
+  string bucket = 1;
+  string range_id = 2;
+  uint32 level = 3;
+  uint64 subrange_start_exclusive = 4;
+  uint64 subrange_end_inclusive = 5;
+}
+
+message MerkleSubtreeResponse {
+  repeated bytes child_hashes = 1;
+  ReplicaError error = 2;
+}
+
+message LeafDigestRequest {
+  string bucket = 1;
+  string range_id = 2;
+  uint64 leaf_start_exclusive = 3;
+  uint64 leaf_end_inclusive = 4;
+}
+
+message LeafDigestEntry {
+  string object_key = 1;
+  Version version = 2;
+  bytes value_hash = 3;
+  bool is_tombstone = 4;
+}
+
+message LeafDigestResponse {
+  repeated LeafDigestEntry entries = 1;
+  ReplicaError error = 2;
+}
+
+service MerkleService {
+  rpc GetMerkleRoot(MerkleRootRequest) returns (MerkleRootResponse);
+  rpc GetMerkleSubtree(MerkleSubtreeRequest) returns (MerkleSubtreeResponse);
+  rpc GetLeafDigests(LeafDigestRequest) returns (LeafDigestResponse);
+}

@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/common.proto";
+
+// -------------------------
+// File Service (Data Plane — Public API)
+// Handles file upload and download via the two-phase manifest protocol.
+// -------------------------
+
+message UploadHeader {
+  string bucket = 1;
+  ConsistencyLevel consistency_level = 2; // 0 = use bucket defaults
+}
+
+message UploadRequest {
+  oneof msg {
+    UploadHeader header = 1;
+    bytes data = 2;
+  }
+}
+
+message UploadResponse {
+  string file_id = 1;
+  uint64 total_size_bytes = 2;
+  uint32 num_chunks = 3;
+  Version committed_version = 4;
+}
+
+message DownloadRequest {
+  string bucket = 1;
+  string file_id = 2;
+}
+
+message DownloadResponse {
+  bytes data = 1;
+}
+
+service FileService {
+  rpc Upload(stream UploadRequest) returns (UploadResponse);
+  rpc Download(DownloadRequest) returns (stream DownloadResponse);
+}

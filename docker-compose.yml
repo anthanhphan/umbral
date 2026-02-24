@@ -1,0 +1,189 @@
+services:
+  node-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-1
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-1.yaml:/etc/umbral/config.yaml:ro
+      - node-1-data:/data/node-1
+    ports:
+      - "9001:9000"   # gRPC exposed on host :9001
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  node-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-2
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-2.yaml:/etc/umbral/config.yaml:ro
+      - node-2-data:/data/node-2
+    ports:
+      - "9002:9000"   # gRPC exposed on host :9002
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  node-3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-3
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-3.yaml:/etc/umbral/config.yaml:ro
+      - node-3-data:/data/node-3
+    ports:
+      - "9003:9000"   # gRPC exposed on host :9003
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  node-4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-4
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-4.yaml:/etc/umbral/config.yaml:ro
+      - node-4-data:/data/node-4
+    ports:
+      - "9004:9000"   # gRPC exposed on host :9004
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    depends_on:
+      node-1:
+        condition: service_healthy
+      node-2:
+        condition: service_healthy
+      node-3:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  node-5:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-5
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-5.yaml:/etc/umbral/config.yaml:ro
+      - node-5-data:/data/node-5
+    ports:
+      - "9005:9000"   # gRPC exposed on host :9005
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    depends_on:
+      node-1:
+        condition: service_healthy
+      node-2:
+        condition: service_healthy
+      node-3:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  node-6:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: umbral-node-6
+    command: ["--config", "/etc/umbral/config.yaml"]
+    volumes:
+      - ./example/config/node-6.yaml:/etc/umbral/config.yaml:ro
+      - node-6-data:/data/node-6
+    ports:
+      - "9006:9000"   # gRPC exposed on host :9006
+    networks:
+      - umbral-net
+    restart: unless-stopped
+    depends_on:
+      node-1:
+        condition: service_healthy
+      node-2:
+        condition: service_healthy
+      node-3:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  umbral-net:
+    driver: bridge
+
+volumes:
+  node-1-data:
+  node-2-data:
+  node-3-data:
+  node-4-data:
+  node-5-data:
+  node-6-data:

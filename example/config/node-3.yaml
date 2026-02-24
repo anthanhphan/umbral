@@ -1,0 +1,52 @@
+# ──────────────────────────────────────
+# Node 3: CP voter + Data node
+# gRPC :9000, Raft :9001/:9002, Gossip :7946
+# ──────────────────────────────────────
+server:
+  node_id: "node-3"
+  grpc_addr: "0.0.0.0:9000"
+  data_dir: "/data/node-3"
+
+raft:
+  bind_addr: "node-3:9001"
+  bootstrap: false
+  data_dir: "/data/node-3/raft"
+  peers:
+    - node_id: "node-1"
+      raft_addr: "node-1:9001"
+    - node_id: "node-2"
+      raft_addr: "node-2:9001"
+
+metadata:
+  voter_addrs:
+    - "node-1:9000"
+    - "node-2:9000"
+    - "node-3:9000"
+  poll_interval: 2
+
+gossip:
+  bind_addr: "0.0.0.0"
+  port: 7946
+  leave_timeout_seconds: 5
+  seeds:
+    - "node-1:7946"
+    - "node-2:7946"
+    - "node-6:7946"
+
+storage:
+  dir: "/data/node-3/storage"
+  block_cache_size_mb: 128
+  memtable_flush_size_mb: 32
+  compaction_strategy: "leveled"
+  default_chunk_size_bytes: 262144
+
+hints:
+  ttl_hours: 3
+  delivery_seconds: 10
+
+repair:
+  interval_hours: 1
+
+limits:
+  max_concurrent_uploads: 32
+

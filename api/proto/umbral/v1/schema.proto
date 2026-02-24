@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+// -------------------------
+// Schema Service (Control Plane)
+// Manages bucket definitions and replication settings.
+// -------------------------
+
+message BucketDefinition {
+  string name = 1;
+  uint32 replication_factor = 2;
+  uint64 max_file_size = 3; // max upload size in bytes, updatable at runtime
+}
+
+message CreateBucketRequest {
+  string name = 1;
+  uint32 replication_factor = 2;
+  uint64 max_file_size = 3;
+}
+
+message CreateBucketResponse {
+  uint64 schema_version = 1;
+}
+
+message GetBucketRequest {
+  string name = 1;
+}
+
+message GetBucketResponse {
+  BucketDefinition bucket = 1;
+  uint64 schema_version = 2;
+}
+
+message PullSchemaRequest {
+  uint64 since_schema_version = 1;
+}
+
+message PullSchemaResponse {
+  repeated BucketDefinition buckets = 1;
+  uint64 schema_version = 2;
+}
+
+message DropBucketRequest {
+  string name = 1;
+}
+
+message DropBucketResponse {
+  uint64 schema_version = 1;
+}
+
+message AlterBucketRequest {
+  string name = 1;
+  uint64 max_file_size = 2; // only max_file_size is updatable at runtime
+}
+
+message AlterBucketResponse {
+  uint64 schema_version = 1;
+}
+
+service SchemaService {
+  rpc CreateBucket(CreateBucketRequest) returns (CreateBucketResponse);
+  rpc DropBucket(DropBucketRequest) returns (DropBucketResponse);
+  rpc AlterBucket(AlterBucketRequest) returns (AlterBucketResponse);
+  rpc GetBucket(GetBucketRequest) returns (GetBucketResponse);
+  rpc PullSchema(PullSchemaRequest) returns (PullSchemaResponse);
+}

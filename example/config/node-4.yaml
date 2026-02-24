@@ -1,0 +1,38 @@
+server:
+  node_id: "node-4"
+  grpc_addr: "0.0.0.0:9000"
+  data_dir: "/data/node-4"
+
+metadata:
+  voter_addrs:
+    - "node-1:9000"
+    - "node-2:9000"
+    - "node-3:9000"
+  poll_interval: 2
+
+gossip:
+  bind_addr: "0.0.0.0"
+  port: 7946
+  leave_timeout_seconds: 5
+  seeds:
+    - "node-1:7946"
+    - "node-5:7946"
+    - "node-6:7946"
+
+storage:
+  dir: "/data/node-4/storage"
+  block_cache_size_mb: 128
+  memtable_flush_size_mb: 32
+  compaction_strategy: "leveled"
+  default_chunk_size_bytes: 262144
+
+hints:
+  ttl_hours: 3
+  delivery_seconds: 10
+
+repair:
+  interval_hours: 1
+
+limits:
+  max_concurrent_uploads: 32
+

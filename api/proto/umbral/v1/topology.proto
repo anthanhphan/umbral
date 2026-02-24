@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/schema.proto";
+
+// -------------------------
+// Topology Service (Control Plane)
+// Manages cluster membership, token assignment, and range planning.
+// -------------------------
+
+enum NodeState {
+  NODE_STATE_UNSPECIFIED = 0;
+  NODE_STATE_JOINING = 1;
+  NODE_STATE_NORMAL = 2;
+  NODE_STATE_LEAVING = 3;
+  NODE_STATE_LEFT = 4;
+}
+
+message NodeDescriptor {
+  string node_id = 1;
+  string address = 2;
+  NodeState state = 3;
+  repeated uint64 tokens = 4;
+}
+
+enum RangeState {
+  RANGE_STATE_UNSPECIFIED = 0;
+  RANGE_STATE_STABLE = 1;
+  RANGE_STATE_MOVING = 2;
+}
+
+message RangePlan {
+  string range_id = 1;
+  uint64 start_token_exclusive = 2;
+  uint64 end_token_inclusive = 3;
+  RangeState state = 4;
+  uint64 range_epoch = 5;
+  repeated string owners_current = 6;
+  repeated string owners_next = 7;
+}
+
+message TopologySnapshot {
+  uint64 topology_version = 1;
+  repeated NodeDescriptor nodes = 2;
+  repeated RangePlan ranges = 3;
+}
+
+// CPStateSnapshot is the full Control Plane state used for FSM snapshots.
+// Using protobuf instead of JSON for faster serialization and smaller size.
+message CPStateSnapshot {
+  map<string, BucketDefinition> buckets = 1;
+  uint64 schema_version = 2;
+  map<string, NodeDescriptor> nodes = 3;
+  map<string, RangePlan> ranges = 4;
+  uint64 topology_version = 5;
+  map<string, ReadyRangeSet> ready_ranges = 6;
+}
+
+// ReadyRangeSet tracks which nodes have reported ready for a range during rebalance.
+message ReadyRangeSet {
+  map<string, bool> node_ids = 1;
+}
+
+message JoinNodeRequest {
+  string node_id = 1;
+  string address = 2;
+  uint32 num_tokens = 3;
+}
+
+message JoinNodeResponse {
+  string node_id = 1;
+  uint64 topology_version = 2;
+}
+
+message DecommissionNodeRequest {
+  string node_id = 1;
+}
+
+message DecommissionNodeResponse {
+  uint64 topology_version = 1;
+}
+
+message PullTopologyRequest {
+  uint64 since_topology_version = 1;
+}
+
+message PullTopologyResponse {
+  TopologySnapshot snapshot = 1;
+}
+
+message MarkRangeReadyRequest {
+  string node_id = 1;
+  string range_id = 2;
+}
+
+message MarkRangeReadyResponse {
+  uint64 topology_version = 1;
+}
+
+service TopologyService {
+  rpc JoinNode(JoinNodeRequest) returns (JoinNodeResponse);
+  rpc DecommissionNode(DecommissionNodeRequest) returns (DecommissionNodeResponse);
+  rpc PullTopology(PullTopologyRequest) returns (PullTopologyResponse);
+  rpc MarkRangeReady(MarkRangeReadyRequest) returns (MarkRangeReadyResponse);
+}

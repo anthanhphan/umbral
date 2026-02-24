@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/common.proto";
+
+// -------------------------
+// Stream Service (Data Plane — Bootstrap / Repair)
+// Streams range data for bootstrap, repair, and rebalance.
+// -------------------------
+
+enum StreamReason {
+  STREAM_REASON_UNSPECIFIED = 0;
+  STREAM_REASON_BOOTSTRAP = 1;
+  STREAM_REASON_REPAIR = 2;
+  STREAM_REASON_REBALANCE = 3;
+}
+
+message StreamRangeRequest {
+  FenceHeader fence = 1;
+  string bucket = 2;
+  string range_id = 3;
+  StreamReason reason = 4;
+  uint64 start_token_exclusive = 5;
+  bytes resume_token = 6;
+}
+
+message StreamBatch {
+  uint64 seq = 1;
+  repeated ObjectRecord records = 2;
+  bytes next_resume_token = 3;
+}
+
+message StreamRangeResponse {
+  oneof msg {
+    StreamBatch batch = 1;
+    ReplicaError error = 2;
+  }
+}
+
+service StreamService {
+  rpc StreamRange(StreamRangeRequest) returns (stream StreamRangeResponse);
+}

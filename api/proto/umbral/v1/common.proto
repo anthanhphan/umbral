@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+// -------------------------
+// Common Types
+// Shared by both Control Plane and Data Plane services.
+// -------------------------
+
+message HLC {
+  int64 physical_ms = 1;
+  int32 logical = 2;
+}
+
+message Version {
+  HLC hlc = 1;
+  string writer_id = 2;
+}
+
+enum ObjectKind {
+  OBJECT_KIND_UNSPECIFIED = 0;
+  OBJECT_KIND_MANIFEST = 1;
+  OBJECT_KIND_CHUNK = 2;
+}
+
+enum ReplicaErrorCode {
+  REPLICA_ERROR_UNSPECIFIED = 0;
+  REPLICA_ERROR_NOT_OWNER = 1;
+  REPLICA_ERROR_STALE_TOPOLOGY = 2;
+  REPLICA_ERROR_STALE_EPOCH = 3;
+  REPLICA_ERROR_CORRUPT = 4;
+}
+
+enum ConsistencyLevel {
+  CONSISTENCY_LEVEL_UNSPECIFIED = 0; // use bucket default
+  CONSISTENCY_LEVEL_ONE = 1;
+  CONSISTENCY_LEVEL_QUORUM = 2;
+  CONSISTENCY_LEVEL_ALL = 3;
+}
+
+message ReplicaError {
+  ReplicaErrorCode code = 1;
+  string message = 2;
+  uint64 current_topology_version = 3;
+  uint64 current_range_epoch = 4;
+}
+
+message FenceHeader {
+  uint64 topology_version = 1;
+  uint64 range_epoch = 2;
+  string range_id = 3;
+  string coordinator_id = 4;
+  string trace_id = 5;
+}
+
+message KeyRef {
+  string bucket = 1;
+  string object_key = 2;
+  ObjectKind kind = 3;
+}
+
+message ObjectRecord {
+  KeyRef key = 1;
+  Version version = 2;
+  bytes value = 3;
+  uint32 value_crc32 = 4;
+  bytes value_hash = 5;
+  bool is_tombstone = 6;
+}

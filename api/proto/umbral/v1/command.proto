@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/schema.proto";
+import "umbral/v1/topology.proto";
+
+// -------------------------
+// FSM Commands (Raft log entries)
+// Replaces JSON-based Command struct for better performance and schema evolution.
+// -------------------------
+
+// FSMCommand is the top-level Raft log entry payload.
+// Uses oneof for type-safe, extensible command dispatch.
+message FSMCommand {
+  oneof payload {
+    CreateBucketCommand create_bucket = 1;
+    DropBucketCommand drop_bucket = 2;
+    AlterBucketCommand alter_bucket = 3;
+    JoinNodeCommand join_node = 4;
+    DecommissionNodeCommand decommission_node = 5;
+    MarkRangeReadyCommand mark_range_ready = 6;
+    FinalizeMoveCommand finalize_move = 7;
+    RemoveNodeCommand remove_node = 8;
+  }
+}
+
+message CreateBucketCommand {
+  BucketDefinition bucket = 1;
+}
+
+message DropBucketCommand {
+  string name = 1;
+}
+
+message AlterBucketCommand {
+  BucketDefinition bucket = 1;
+}
+
+message JoinNodeCommand {
+  NodeDescriptor node = 1;
+}
+
+message DecommissionNodeCommand {
+  string node_id = 1;
+}
+
+message MarkRangeReadyCommand {
+  string node_id = 1;
+  string range_id = 2;
+}
+
+message FinalizeMoveCommand {
+  string range_id = 1;
+}
+
+message RemoveNodeCommand {
+  string node_id = 1;
+}

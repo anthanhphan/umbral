@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+// -------------------------
+// Membership Service (Control Plane)
+// Manages Raft cluster membership (adding/removing CP voters).
+// -------------------------
+
+message AddVoterRequest {
+  string node_id = 1;
+  string raft_address = 2;
+}
+
+message AddVoterResponse {}
+
+message RemoveVoterRequest {
+  string node_id = 1;
+}
+
+message RemoveVoterResponse {}
+
+message ListVotersRequest {}
+
+message VoterInfo {
+  string node_id = 1;
+  string raft_address = 2;
+  bool is_leader = 3;
+}
+
+message ListVotersResponse {
+  repeated VoterInfo voters = 1;
+  string leader_id = 2;
+}
+
+message TransferLeadershipRequest {
+  string target_node_id = 1; // empty = let Raft choose
+}
+
+message TransferLeadershipResponse {}
+
+service MembershipService {
+  rpc AddVoter(AddVoterRequest) returns (AddVoterResponse);
+  rpc RemoveVoter(RemoveVoterRequest) returns (RemoveVoterResponse);
+  rpc ListVoters(ListVotersRequest) returns (ListVotersResponse);
+  rpc TransferLeadership(TransferLeadershipRequest) returns (TransferLeadershipResponse);
+}

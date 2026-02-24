@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/common.proto";
+
+// -------------------------
+// Replica Service (Data Plane — Internode)
+// Handles inter-node replication: PutObject, GetObject, GetDigest.
+// -------------------------
+
+message PutObjectRequest {
+  FenceHeader fence = 1;
+  ObjectRecord record = 2;
+}
+
+message PutObjectResponse {
+  bool applied = 1;
+  bool ignored_as_stale = 2;
+  ReplicaError error = 3;
+}
+
+message GetObjectRequest {
+  FenceHeader fence = 1;
+  KeyRef key = 2;
+}
+
+message GetObjectResponse {
+  ObjectRecord record = 1;
+  bool found = 2;
+  ReplicaError error = 3;
+}
+
+message GetDigestRequest {
+  FenceHeader fence = 1;
+  KeyRef key = 2;
+}
+
+message Digest {
+  Version version = 1;
+  bytes value_hash = 2;
+  bool is_tombstone = 3;
+}
+
+message GetDigestResponse {
+  Digest digest = 1;
+  bool found = 2;
+  ReplicaError error = 3;
+}
+
+service ReplicaService {
+  rpc PutObject(PutObjectRequest) returns (PutObjectResponse);
+  rpc GetObject(GetObjectRequest) returns (GetObjectResponse);
+  rpc GetDigest(GetDigestRequest) returns (GetDigestResponse);
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package umbral.v1;
+
+option go_package = "umbral/api/gen/umbral/v1;umbralv1";
+
+import "umbral/v1/common.proto";
+
+// -------------------------
+// Hint Service (Data Plane — Hinted Handoff)
+// Delivers queued hints to recovered nodes.
+// -------------------------
+
+message HintRecord {
+  string target_node_id = 1;
+  ObjectRecord record = 2;
+  uint64 created_unix_ms = 3;
+  uint64 ttl_seconds = 4;
+}
+
+message DeliverHintsRequest {
+  repeated HintRecord hints = 1;
+}
+
+message DeliverHintsResponse {
+  uint32 applied = 1;
+  uint32 ignored_as_stale = 2;
+  ReplicaError error = 3;
+}
+
+service HintService {
+  rpc DeliverHints(DeliverHintsRequest) returns (DeliverHintsResponse);
+}
